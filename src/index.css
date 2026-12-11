@@ -1,0 +1,347 @@
+@import 'tailwindcss';
+
+/* ChessWorks design tokens. Use these through Tailwind classes (bg-brand-700, text-ink, ...). */
+@theme {
+  --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --color-brand-50: #eef7f1;
+  --color-brand-100: #d4ecdc;
+  --color-brand-200: #a9d8ba;
+  --color-brand-500: #2f8a55;
+  --color-brand-600: #24733f;
+  --color-brand-700: #1c5c33;
+  --color-brand-800: #164a29;
+  --color-brand-900: #0f3520;
+
+  --color-ink: #1f2328;
+  --color-ink-muted: #57606a;
+
+  --color-board-light: #e9ecd9;
+  --color-board-dark: #5f8f5a;
+}
+
+/* Board piece slide: --dx/--dy are the offset from the origin square, in % of a square. */
+@keyframes cw-slide {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* Pip, the review coach. --pip-hop / --pip-shake set how big; the animation's count sets how many times. */
+@keyframes pip-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+  45% {
+    transform: translateY(calc(var(--pip-hop) * -1)) scale(0.94, 1.08);
+  }
+  75% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+}
+@keyframes pip-shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  25% {
+    transform: translateX(calc(var(--pip-shake) * -1)) rotate(-4deg);
+  }
+  75% {
+    transform: translateX(var(--pip-shake)) rotate(4deg);
+  }
+}
+@keyframes pip-talk {
+  50% {
+    transform: scaleY(0.3);
+  }
+}
+.pip-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.pip-mouth-talking {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pip-talk 0.18s ease-in-out infinite;
+}
+
+/* Bot opponents' reactions: each runs once per line the bot says. */
+@keyframes bot-wobble {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-10deg);
+  }
+  40% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes bot-gallop {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  25% {
+    transform: translateY(-6px) rotate(-8deg);
+  }
+  75% {
+    transform: translateY(-6px) rotate(8deg);
+  }
+}
+@keyframes bot-flare {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: none;
+  }
+  40% {
+    transform: scale(1.15);
+    filter: drop-shadow(0 0 8px #f97316);
+  }
+  70% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 12px #ef4444);
+  }
+}
+@keyframes bot-thud {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(-8px) scale(0.95, 1.05);
+  }
+  55% {
+    transform: translateY(0) scale(1.12, 0.85);
+  }
+  75% {
+    transform: scale(0.97, 1.03);
+  }
+}
+@keyframes bot-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+@keyframes bot-gloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    filter: none;
+  }
+  10%,
+  30%,
+  50%,
+  70% {
+    transform: translateY(-3px) scale(1.08);
+    filter: drop-shadow(0 0 8px #a855f7);
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateY(0) scale(1.08);
+    filter: drop-shadow(0 0 10px #dc2626);
+  }
+}
+@keyframes bot-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+.bot-react {
+  transform-origin: 50% 100%;
+}
+.bot-wobble {
+  animation: bot-wobble 0.7s ease-in-out 2;
+}
+.bot-gallop {
+  animation: bot-gallop 0.6s ease-in-out 2;
+}
+.bot-flare {
+  animation: bot-flare 0.8s ease-out 2;
+}
+.bot-thud {
+  animation: bot-thud 0.6s ease-out 1;
+}
+.bot-float {
+  animation: bot-float 1.6s ease-in-out 2;
+}
+.bot-gloat {
+  animation: bot-gloat 1.2s linear 1;
+}
+.bot-bob {
+  animation: bot-bob 0.5s ease-in-out 2;
+}
+.bot-shake {
+  --pip-shake: 3px;
+  animation: pip-shake 0.3s ease-in-out 5;
+}
+
+/* A king in check trembles; a checkmated one topples over and cracks into three. */
+@keyframes king-shake {
+  0%,
+  40%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  8%,
+  24% {
+    transform: translateX(-4%) rotate(-6deg);
+  }
+  16%,
+  32% {
+    transform: translateX(4%) rotate(6deg);
+  }
+}
+@keyframes king-fall {
+  0% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-10deg);
+  }
+  80% {
+    transform: translate(-20%, -14%) rotate(92deg);
+  }
+  100% {
+    transform: translate(-20%, -14%) rotate(84deg);
+  }
+}
+/* Shard offsets are in the toppled king's own frame: local (x, y) shows on screen as (-y, x). */
+@keyframes king-crack-1 {
+  to {
+    transform: translate(-10%, -12%) rotate(-14deg);
+  }
+}
+@keyframes king-crack-2 {
+  to {
+    transform: translate(-14%, -4%) rotate(12deg);
+  }
+}
+@keyframes king-crack-3 {
+  to {
+    transform: translate(-2%, 10%) rotate(-8deg);
+  }
+}
+.king-shake {
+  animation: king-shake 0.9s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+.king-fall {
+  animation: king-fall 0.7s ease-in 0.15s both;
+  transform-origin: 50% 95%;
+}
+.king-shard {
+  animation: 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) 0.9s both;
+}
+.king-shard-1 {
+  animation-name: king-crack-1;
+}
+.king-shard-2 {
+  animation-name: king-crack-2;
+}
+.king-shard-3 {
+  animation-name: king-crack-3;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/*
+ * Dark mode. Grays and muted text are only ever surfaces, borders or secondary text, so their colors are simply swapped.
+ * White, ink and the brand/red/amber tints play two roles (text and background), so their uses are remapped one by one.
+ * Unlayered, so these win over Tailwind's utilities.
+ */
+html.dark {
+  color-scheme: dark;
+  --color-gray-50: #11161c;
+  --color-gray-100: #232b35;
+  --color-gray-200: #2d3642;
+  --color-gray-300: #3e4956;
+  --color-ink-muted: #9ba7b4;
+  --color-brand-50: #183324;
+}
+html.dark body,
+html.dark .text-ink {
+  color: #e6edf3;
+}
+html.dark .hover\:text-ink:hover {
+  color: #fff;
+}
+html.dark .bg-white {
+  background-color: #1a2129;
+}
+html.dark .ring-white {
+  --tw-ring-color: #1a2129;
+}
+html.dark .bg-brand-100 {
+  background-color: #1f4d30;
+}
+html.dark .text-brand-600,
+html.dark .text-brand-700,
+html.dark .text-brand-800,
+html.dark .text-brand-900 {
+  color: #8fd6a9;
+}
+html.dark .bg-red-50 {
+  background-color: #3b1a1a;
+}
+html.dark .text-red-700,
+html.dark .text-red-800 {
+  color: #fca5a5;
+}
+html.dark .bg-amber-50 {
+  background-color: #3a2c0f;
+}
+html.dark .text-amber-700,
+html.dark .text-amber-800,
+html.dark .text-amber-900 {
+  color: #fcd34d;
+}
+/* Running clocks and the black player's chip: lift them off the dark cards. */
+html.dark .bg-ink {
+  background-color: #000;
+  box-shadow: inset 0 0 0 1px #4b5563;
+}
+
+body {
+  @apply bg-gray-50 text-ink antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .pip-body,
+  .pip-mouth-talking,
+  .bot-react,
+  .king-shake {
+    animation: none !important;
+  }
+  /* Skip straight to the fallen, cracked king. */
+  .king-fall,
+  .king-shard {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+  }
+}

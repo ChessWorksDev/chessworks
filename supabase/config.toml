@@ -1,0 +1,10 @@
+# Supabase CLI settings. Unlisted settings use the CLI defaults.
+project_id = "chessworks"
+
+[functions.guest-rooms]
+# Guests have no Supabase login: the function checks its own guest session tokens instead.
+verify_jwt = false
+
+[functions.online]
+# The function checks the player's access token itself (with Supabase Auth), so it works with the new JWT signing keys.
+verify_jwt = false
